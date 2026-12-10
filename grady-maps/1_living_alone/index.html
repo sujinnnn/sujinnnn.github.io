@@ -37,7 +37,8 @@
 </style>
 </head>
 <body>
-<arcgis-map basemap="arcgis/topographic">
+<!-- Map position: raise zoom to make tracts bigger; raise center longitude (less negative) to push the tracts further left. -->
+<arcgis-map basemap="arcgis/topographic" center="-84.172, 33.808" zoom="13">
   <arcgis-zoom position="top-left"></arcgis-zoom>
   <arcgis-legend position="bottom-left"></arcgis-legend>
 </arcgis-map>
@@ -50,23 +51,16 @@
 </script>
 <script type="module">
   const mapEl = document.querySelector("arcgis-map");
-  const [Basemap, TileLayer, GeoJSONLayer, Extent] = await $arcgis.import([
+  const [Basemap, TileLayer, GeoJSONLayer] = await $arcgis.import([
     "@arcgis/core/Basemap.js", "@arcgis/core/layers/TileLayer.js",
-    "@arcgis/core/layers/GeoJSONLayer.js", "@arcgis/core/geometry/Extent.js"]);
+    "@arcgis/core/layers/GeoJSONLayer.js"]);
 
   if (!ARCGIS_API_KEY) {
     mapEl.basemap = new Basemap({ title: "Topographic", baseLayers: [new TileLayer({
       url: "https://services.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer" })] });
   }
 
-  // Same fixed extent on every map so all 8 pages frame the study area identically.
-  const EXTENT = new Extent({ xmin:-84.2575, ymin:33.7765, xmax:-84.1280, ymax:33.8405, spatialReference:{ wkid:4326 } });
-  mapEl.extent = EXTENT;
   await mapEl.viewOnReady();
-  // Shift the study area toward the left by reserving space on the right, and zoom in a bit.
-  const W = mapEl.view.width;
-  mapEl.view.padding = { left: 0, top: 0, bottom: 0, right: Math.round(W * 0.22) };
-  await mapEl.view.goTo(EXTENT.expand(1.02), { animate:false });
 
   const COLORS = ["#fee5d9", "#fcae91", "#fb6a4a", "#de2d26", "#a50f15"];
   const fmt = (v, o) => v == null ? "No data" :
@@ -99,7 +93,7 @@
     const vals = TRACTS.features.map(f => f.properties[o.f]).filter(v => v != null);
     const tops = jenks(vals, 5); let lo = Math.min(...vals);
     const infos = tops.map((hi, i) => {
-      const info = { minValue: lo, maxValue: hi, label: fmt(lo, o) + " – " + fmt(hi, o),
+      const info = { minValue: lo, maxValue: hi, label: fmt(lo, o) === fmt(hi, o) ? fmt(hi, o) : fmt(lo, o) + " – " + fmt(hi, o),
         symbol: { type:"simple-fill", color: COLORS[Math.round(i * 4 / Math.max(1, tops.length - 1))],
                   outline: { color:[255,255,255,0.95], width:1.2 } } };
       lo = hi; return info;
