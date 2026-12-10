@@ -69,7 +69,8 @@
   mapEl.view.zoom = parseFloat(mapEl.getAttribute("zoom"));
 
   const COLORS = ["#fee5d9", "#fcae91", "#fb6a4a", "#de2d26", "#a50f15"];
-  const fmt = (v, o) => v == null ? "No data" :
+  const fmt = (v, o) => v == null ? (o.nodata || "No data") :
+    o.unit === "rate" ? v.toLocaleString(undefined, { minimumFractionDigits:1, maximumFractionDigits:1 }) :
     o.unit === "pct" ? v.toFixed(1) + "%" :
     o.unit === "usd" ? "$" + Math.round(v).toLocaleString() : Math.round(v).toLocaleString();
 
@@ -98,22 +99,25 @@
   function renderer(o) {
     const vals = TRACTS.features.map(f => f.properties[o.f]).filter(v => v != null);
     const tops = jenks(vals, 5); let lo = Math.min(...vals);
+    const fewValues = new Set(vals).size <= 5; // each distinct value gets its own class
     const infos = tops.map((hi, i) => {
-      const info = { minValue: lo, maxValue: hi, label: fmt(lo, o) === fmt(hi, o) ? fmt(hi, o) : fmt(lo, o) + " – " + fmt(hi, o),
-        symbol: { type:"simple-fill", color: COLORS[Math.round(i * 4 / Math.max(1, tops.length - 1))],
+      const info = { minValue: lo, maxValue: hi, label: (fewValues || fmt(lo, o) === fmt(hi, o)) ? fmt(hi, o) : fmt(lo, o) + " – " + fmt(hi, o),
+        symbol: { type:"simple-fill", color: tops.length === 1 ? COLORS[3] : COLORS[Math.round(i * 4 / (tops.length - 1))],
                   outline: { color:[255,255,255,0.95], width:1.2 } } };
       lo = hi; return info;
     });
     return { type:"class-breaks", field:o.f,
       legendOptions: { title: o.label + (o.note ? " (" + o.note + ")" : "") },
-      defaultLabel: "No data",
+      defaultLabel: o.nodata || "No data",
       defaultSymbol: { type:"simple-fill", color:"#bdbdbd", style:"solid",
                        outline:{ color:[255,255,255,0.95], width:1.2 } },
       classBreakInfos: infos };
   }
   const popup = o => ({ title:"{name}", outFields:["*"],
-    content: (e) => { const v = e.graphic.attributes[o.f];
-      return `${o.label}${o.note ? " (" + o.note + ")" : ""}: <b>${fmt(v, o)}</b>`; } });
+    content: (e) => { const a = e.graphic.attributes, v = a[o.f];
+      let h = `${o.label}${o.note ? " (" + o.note + ")" : ""}: <b>${fmt(v, o)}</b>`;
+      (o.extra || []).forEach(x => { if (a[x.f] != null && a[x.f] !== "") h += `<br>${x.label}: ${a[x.f]}`; });
+      return h; } });
 
   const url = URL.createObjectURL(new Blob([JSON.stringify(TRACTS)], { type:"application/json" }));
   const layer = new GeoJSONLayer({ url, title:"", opacity:1, outFields:["*"],
