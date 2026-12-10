@@ -38,7 +38,7 @@
 </head>
 <body>
 <!-- Map position: raise zoom to make tracts bigger; raise center longitude (less negative) to push the tracts further left. -->
-<arcgis-map basemap="arcgis/topographic" center="-84.172, 33.808" zoom="13">
+<arcgis-map basemap="arcgis/topographic" center="-84.163, 33.808" zoom="13.5">
   <arcgis-zoom position="top-left"></arcgis-zoom>
   <arcgis-legend position="bottom-left"></arcgis-legend>
 </arcgis-map>
@@ -61,6 +61,9 @@
   }
 
   await mapEl.viewOnReady();
+  // Allow in-between zoom levels (e.g. 13.5) instead of snapping to whole numbers.
+  mapEl.view.constraints.snapToZoom = false;
+  mapEl.view.zoom = parseFloat(mapEl.getAttribute("zoom"));
 
   const COLORS = ["#fee5d9", "#fcae91", "#fb6a4a", "#de2d26", "#a50f15"];
   const fmt = (v, o) => v == null ? "No data" :
