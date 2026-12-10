@@ -33,12 +33,14 @@
   .opt:has(input:checked) .dot { border-color:#cb181d; background:radial-gradient(circle,#cb181d 0 45%,#fff 50%); }
   .opt:has(input:checked) .txt { font-weight:600; color:#7f0f12; }
   .opt:has(input:focus-visible) { outline:2px solid #cb181d; outline-offset:2px; }
-  .esri-legend { min-width:200px; }
+  arcgis-legend, .esri-legend { width:165px; min-width:0; max-width:165px; }
+  .esri-legend .esri-legend__layer-caption { font-size:12px; }
+  .esri-legend .esri-legend__layer-cell--info { font-size:12px; }
 </style>
 </head>
 <body>
 <!-- Map position: raise zoom to make tracts bigger; raise center longitude (less negative) to push the tracts further left. -->
-<arcgis-map basemap="arcgis/topographic" center="-84.163, 33.808" zoom="13.5">
+<arcgis-map basemap="arcgis/topographic" center="-84.168, 33.808" zoom="13.5">
   <arcgis-zoom position="top-left"></arcgis-zoom>
   <arcgis-legend position="bottom-left"></arcgis-legend>
 </arcgis-map>
@@ -104,7 +106,7 @@
     return { type:"class-breaks", field:o.f,
       legendOptions: { title: o.label + (o.note ? " (" + o.note + ")" : "") },
       defaultLabel: "No data",
-      defaultSymbol: { type:"simple-fill", color:[200,200,200,0.6], style:"backward-diagonal",
+      defaultSymbol: { type:"simple-fill", color:"#bdbdbd", style:"solid",
                        outline:{ color:[255,255,255,0.95], width:1.2 } },
       classBreakInfos: infos };
   }
