@@ -108,9 +108,12 @@
     });
     return { type:"class-breaks", field:o.f,
       legendOptions: { title: o.label + (o.note ? " (" + o.note + ")" : "") },
-      defaultLabel: o.nodata || "No data",
-      defaultSymbol: { type:"simple-fill", color:"#bdbdbd", style:"solid",
-                       outline:{ color:[255,255,255,0.95], width:1.2 } },
+      // Grey "no data" entry only when some tract actually has no value for this measure.
+      ...(TRACTS.features.some(f => f.properties[o.f] == null) ? {
+        defaultLabel: o.nodata || "No data",
+        defaultSymbol: { type:"simple-fill", color:"#bdbdbd", style:"solid",
+                         outline:{ color:[255,255,255,0.95], width:1.2 } }
+      } : {}),
       classBreakInfos: infos };
   }
   const popup = o => ({ title:"{name}", outFields:["*"],
