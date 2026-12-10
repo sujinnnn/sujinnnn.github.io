@@ -33,7 +33,8 @@
   .opt:has(input:checked) .dot { border-color:#cb181d; background:radial-gradient(circle,#cb181d 0 45%,#fff 50%); }
   .opt:has(input:checked) .txt { font-weight:600; color:#7f0f12; }
   .opt:has(input:focus-visible) { outline:2px solid #cb181d; outline-offset:2px; }
-  arcgis-legend, .esri-legend { width:240px; min-width:0; max-width:240px; box-sizing:border-box; }
+  arcgis-legend { display:block; width:240px !important; min-width:240px !important; max-width:240px !important; box-sizing:border-box; }
+  arcgis-legend .esri-legend, .esri-ui-corner .esri-legend { width:240px !important; min-width:240px !important; max-width:240px !important; box-sizing:border-box; }
   .esri-legend .esri-legend__layer-caption { font-size:12px; }
   .esri-legend .esri-legend__layer-cell--info { font-size:12px; }
 </style>
