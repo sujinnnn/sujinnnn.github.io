@@ -63,7 +63,10 @@
   const EXTENT = new Extent({ xmin:-84.2575, ymin:33.7765, xmax:-84.1280, ymax:33.8405, spatialReference:{ wkid:4326 } });
   mapEl.extent = EXTENT;
   await mapEl.viewOnReady();
-  await mapEl.view.goTo(EXTENT.expand(1.35), { animate:false });
+  // Shift the study area toward the left by reserving space on the right, and zoom in a bit.
+  const W = mapEl.view.width;
+  mapEl.view.padding = { left: 0, top: 0, bottom: 0, right: Math.round(W * 0.22) };
+  await mapEl.view.goTo(EXTENT.expand(1.02), { animate:false });
 
   const COLORS = ["#fee5d9", "#fcae91", "#fb6a4a", "#de2d26", "#a50f15"];
   const fmt = (v, o) => v == null ? "No data" :
