@@ -42,7 +42,6 @@
 <body>
 <!-- Map position: raise zoom to make tracts bigger; raise center longitude (less negative) to push the tracts further left. -->
 <arcgis-map basemap="arcgis/topographic" center="-84.168, 33.808" zoom="13.5">
-  <arcgis-zoom position="top-left"></arcgis-zoom>
   <arcgis-legend position="bottom-left"></arcgis-legend>
 </arcgis-map>
 <div id="selector" class="panel" hidden><h3>Stroke mortality</h3><p class="hint">Choose a measure</p><div id="opts" class="opts"></div></div>
@@ -66,7 +65,15 @@
   await mapEl.viewOnReady();
   // Allow in-between zoom levels (e.g. 13.5) instead of snapping to whole numbers.
   mapEl.view.constraints.snapToZoom = false;
-  mapEl.view.zoom = parseFloat(mapEl.getAttribute("zoom"));
+  const Z = parseFloat(mapEl.getAttribute("zoom"));
+  mapEl.view.zoom = Z;
+  // No zooming: lock the zoom level (blocks scroll wheel, double-click, pinch and keyboard zoom).
+  mapEl.view.constraints.minZoom = Z;
+  mapEl.view.constraints.maxZoom = Z;
+  mapEl.view.constraints.rotationEnabled = false;
+  mapEl.view.navigation.mouseWheelZoomEnabled = false;
+  // Remove the default map UI, including the attribution footer.
+  mapEl.view.ui.components = [];
 
   const COLORS = ["#fee5d9", "#fcae91", "#fb6a4a", "#de2d26", "#a50f15"];
   const fmt = (v, o) => v == null ? (o.nodata || "No data") :
@@ -116,7 +123,7 @@
       } : {}),
       classBreakInfos: infos };
   }
-  const popup = o => ({ title:"{name}", outFields:["*"],
+  const popup = o => ({ title:"{name}", outFields:["*"], overwriteActions:true, actions:[],
     content: (e) => { const a = e.graphic.attributes, v = a[o.f];
       let h = `${o.label}${o.note ? " (" + o.note + ")" : ""}: <b>${fmt(v, o)}</b>`;
       (o.extra || []).forEach(x => { if (a[x.f] != null && a[x.f] !== "") h += `<br>${x.label}: ${a[x.f]}`; });
