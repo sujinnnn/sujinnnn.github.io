@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Appendix – ACS tables, Grady study area</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+  :root { --red:#951c16; --ink:#1c1c1c; --mute:#5f5a58; --line:#e6dedc; --bg:#fff; --hi:#951c16; --lo:#1f4e79; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--ink); }
+  body { font:16px/1.5 "Source Serif 4", Georgia, "Times New Roman", serif; padding:24px 20px 40px; }
+  .wrap { max-width:1100px; margin:0 auto; }
+  h1 { font-size:28px; line-height:1.15; margin:0 0 8px; }
+  .intro { color:var(--mute); margin:0 0 6px; max-width:80ch; }
+  .key { display:flex; flex-wrap:wrap; gap:6px 18px; font-size:14px; color:var(--mute); margin:10px 0 4px; }
+  .key b.hi { color:var(--hi); } .key b.lo { color:var(--lo); }
+  nav { display:flex; flex-wrap:wrap; gap:6px; margin:16px 0 8px; }
+  nav a { font-size:14px; color:var(--red); text-decoration:none; border:1px solid #e3c6c3; border-radius:999px; padding:4px 12px; }
+  nav a:hover { background:#fbeeec; }
+  section { margin-top:30px; }
+  h2 { font-size:21px; margin:0 0 4px; }
+  .sub { color:var(--mute); font-size:14px; margin:0 0 10px; }
+  .scroll { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  table { width:100%; border-collapse:collapse; min-width:720px; font-size:15.5px; }
+  thead th { background:var(--red); color:#fff; font-weight:600; padding:13px 14px; text-align:center; border-right:2px solid #fff; }
+  thead th:first-child { text-align:left; }
+  thead th:last-child { border-right:0; }
+  tbody td { padding:11px 14px; text-align:center; border-bottom:1px solid var(--line); white-space:nowrap; font-variant-numeric:tabular-nums; }
+  tbody td:first-child { text-align:left; white-space:normal; font-weight:600; border-right:2px solid var(--red); width:34%; }
+  tbody td .m { color:var(--mute); font-size:13.5px; }
+  tbody tr.total td { border-top:2px solid var(--red); }
+  td.v { font-weight:700; }
+  td.v.Higher { color:var(--hi); } td.v.Lower { color:var(--lo); } td.v.Similar { color:var(--mute); font-weight:400; }
+  .note { font-size:14px; color:var(--mute); margin:10px 0 0; max-width:90ch; }
+  footer { margin-top:34px; font-size:13px; color:var(--mute); border-top:1px solid var(--line); padding-top:12px; }
+  body.single { padding-top:8px; } body.single .head, body.single nav, body.single footer { display:none; }
+  body.single section { margin-top:0; }
+  @media (max-width:600px) { body { padding:16px 12px 28px; } h1 { font-size:23px; } table { font-size:14px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>Appendix: ACS count tables, 2020–2024</h1>
+    <p class="intro">Study area = the 18 census tracts combined. Counts and percentages show 90% margins of error (±). Source: U.S. Census Bureau, American Community Survey 5-year estimates, 2020–2024.</p>
+    <div class="key"><span>“vs. DeKalb”:</span><span><b class="hi">Higher</b> or <b class="lo">Lower</b> only when the study-area range does not include the county figure;</span><span>otherwise <b>Similar</b>.</span></div>
+  </div>
+  <nav id="nav"></nav>
+  <div id="tables"></div>
+  <footer>Margins of error are at the 90% confidence level. Percentages within a table may not sum to 100% because of rounding and overlapping categories (for example, Hispanic or Latino residents may be of any race).</footer>
+</div>
+<script>
+{
+  const H = ["Measure", "Study area count", "Study area %", "DeKalb %", "Georgia %", "vs. DeKalb"];
+  const S = [
+    { id:"population", t:"Population", rows:[
+      ["Residents 60+ (% of all residents)","10,894","957","14.4%","0.9","19.4%","21.0%","Lower"],
+      ["Residents 65+ (% of all residents)","6,303","662","8.4%","0.7","13.8%","15.0%","Lower"],
+      ["Age 60–64 (% of residents 60+)","4,591","692","42.1%","5.2","29.3%","28.8%","Higher"],
+      ["Age 65–74 (% of residents 60+)","4,131","535","37.9%","3.6","44.0%","43.5%","Lower"],
+      ["Age 75–84 (% of residents 60+)","1,716","354","15.8%","2.9","19.7%","20.9%","Lower"],
+      ["Age 85+ (% of residents 60+)","456","148","4.2%","1.3","7.0%","6.8%","Lower"]]},
+    { id:"race", t:"Race and ethnicity (65+)", rows:[
+      ["Black","3,625","551","57.5%","6.3","51.1%","24.7%","Higher"],
+      ["White, not Hispanic","1,692","279","26.8%","3.4","36.7%","66.1%","Lower"],
+      ["Asian","507","231","8.0%","3.6","5.0%","3.3%","Similar"],
+      ["Hispanic or Latino (any race)","269","169","4.3%","2.6","4.2%","3.7%","Similar"],
+      ["Two or more races","243","168","3.9%","2.6","4.5%","3.6%","Similar"]]},
+    { id:"living", t:"Living arrangements (65+)", rows:[
+      ["Lives alone","1,801","315","29.2%","4.0","29.2%","26.0%","Similar"],
+      ["Lives with spouse","1,872","521","30.4%","7.8","41.7%","52.0%","Lower"]]},
+    { id:"income", t:"Income and poverty (65+)", rows:[
+      ["Below poverty (<100%)","888","287","14.4%","4.4","11.1%","11.3%","Similar"],
+      ["Near poverty (100–149%)","803","253","13.0%","3.8","9.0%","9.3%","Higher"],
+      ["Below 200% of poverty","2,318","438","37.5%","5.8","27.8%","29.8%","Higher"],
+      ["Household income under $25,000","1,035","248","28.0%","5.9","21.7%","23.0%","Higher"]],
+      note:"Median household income, householder 65+: $24,145 to $78,235 across the 15 tracts with an estimate (DeKalb $58,604; Georgia $55,022). Medians cannot be combined across tracts."},
+    { id:"language", t:"Language (65+)", rows:[
+      ["Speaks a language other than English","1,116","288","17.7%","4.2","12.2%","8.2%","Higher"],
+      ["Limited English (less than “very well”)","737","237","11.7%","3.5","6.6%","4.4%","Higher"],
+      ["Limited English: Asian/Pacific Island languages","321","147","5.1%","2.3","2.0%","1.6%","Higher"],
+      ["Limited English: Spanish","139","110","2.2%","1.7","2.0%","1.7%","Similar"],
+      ["Limited English: other Indo-European languages","90","81","1.4%","1.3","2.0%","0.9%","Similar"],
+      ["Limited English: other languages","187","132","3.0%","2.1","0.6%","0.2%","Higher"]]},
+    { id:"transportation", t:"Transportation (65+)", rows:[
+      ["Households with no vehicle","442","174","12.0%","4.5","10.9%","8.4%","Similar"]]},
+    { id:"disability", t:"Disability (65+)", rows:[
+      ["Any disability","2,324","397","37.6%","5.1","32.4%","34.2%","Higher"],
+      ["Ambulatory difficulty","1,531","332","24.8%","4.7","21.4%","21.8%","Similar"],
+      ["Cognitive difficulty","594","221","9.6%","3.4","8.3%","8.5%","Similar"],
+      ["Independent living difficulty","1,119","313","18.1%","4.7","13.6%","13.6%","Similar"]]},
+    { id:"insurance", t:"Health insurance (65+)", rows:[
+      ["Medicare + Medicaid (dual)","1,083","343","17.5%","5.2","10.3%","8.9%","Higher"],
+      ["Medicare only","1,852","301","30.0%","3.6","34.0%","35.3%","Lower"],
+      ["Uninsured","99","90","1.6%","1.4","1.8%","1.0%","Similar"]]},
+    { id:"housing", t:"Housing (65+)", rows:[
+      ["Renter households","1,216","288","33.0%","6.6","23.5%","20.0%","Higher"],
+      ["Renters paying 30%+ of income","740","225","64.4%","11.9","65.6%","63.1%","Similar"],
+      ["Owners paying 30%+ of income","868","210","35.3%","6.8","29.9%","24.5%","Similar"]]},
+    { id:"building", t:"Housing type, householder 65+",
+      sub:"ACS table B25125. Two in three senior households in the study area live in single-family homes, compared with about four in five in DeKalb and Georgia. More live in small and mid-size apartment buildings (2–19 units), and 92% of seniors in buildings with 5 or more units rent.",
+      head:["Type of building","Study area households","Study area %","DeKalb %","Georgia %","vs. DeKalb"], rows:[
+      ["Single-family (detached or attached)","2,502","369","67.8%","5.5","78.6%","79.7%","Lower"],
+      ["2–4 units","308","123","8.3%","3.2","2.5%","3.3%","Higher"],
+      ["5–19 units","541","192","14.7%","4.9","5.9%","3.6%","Higher"],
+      ["20–49 units","44","52","1.2%","1.4","3.5%","1.5%","Lower"],
+      ["50 or more units","275","147","7.5%","3.9","8.9%","4.8%","Similar"],
+      ["Mobile home or other","20","35","0.5%","0.9","0.6%","7.1%","Similar"],
+      ["All senior households","3,690","454","100%","","65,046 households","999,088 households","", true]]},
+    { id:"work", t:"Work and education (65+)", rows:[
+      ["In labor force","1,602","312","25.4%","4.2","22.8%","18.7%","Similar"],
+      ["No high school diploma","1,309","336","20.8%","4.9","11.4%","13.3%","Higher"],
+      ["Bachelor’s degree or higher","1,669","365","26.5%","5.2","39.7%","29.4%","Lower"]]},
+    { id:"family", t:"Family and food (60+)", rows:[
+      ["Grandparents responsible for grandchildren","346","229","3.2%","2.1","1.8%","1.9%","Similar"],
+      ["Households with someone 60+ receiving SNAP","2,195","463","29.7%","5.6","15.1%","12.2%","Higher"]]},
+    { id:"technology", t:"Technology (65+)", rows:[
+      ["No computer in household","284","156","4.6%","2.5","5.6%","8.4%","Similar"],
+      ["Computer but no internet subscription","363","124","5.9%","1.9","5.2%","7.2%","Similar"]]},
+    { id:"veterans", t:"Veterans (65+)", rows:[
+      ["Veterans","698","209","11.1%","3.1","11.9%","15.2%","Similar"]]}
+  ];
+
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+  const withMoe = (v, m) => m ? `${esc(v)} <span class="m">(± ${esc(m)})</span>` : esc(v);
+  const table = s => `
+    <section id="${s.id}">
+      <h2>${esc(s.t)}</h2>${s.sub ? `<p class="sub">${esc(s.sub)}</p>` : ""}
+      <div class="scroll"><table>
+        <thead><tr>${(s.head || H).map(h => `<th scope="col">${esc(h)}</th>`).join("")}</tr></thead>
+        <tbody>${s.rows.map(r => `<tr${r[8] ? ' class="total"' : ""}>
+          <td>${esc(r[0])}</td><td>${withMoe(r[1], r[2])}</td><td>${withMoe(r[3], r[4])}</td>
+          <td>${esc(r[5])}</td><td>${esc(r[6])}</td><td class="v ${esc(r[7])}">${esc(r[7])}</td></tr>`).join("")}</tbody>
+      </table></div>${s.note ? `<p class="note">${esc(s.note)}</p>` : ""}
+    </section>`;
+
+  // ?s=<id> shows a single table (for embedding one table per StoryMap block).
+  const only = new URLSearchParams(location.search).get("s");
+  const list = only ? S.filter(s => s.id === only) : S;
+  if (only && list.length) document.body.classList.add("single");
+  document.getElementById("tables").innerHTML = (list.length ? list : S).map(table).join("");
+  document.getElementById("nav").innerHTML = S.map(s => `<a href="#${s.id}">${esc(s.t)}</a>`).join("");
+}
+</script>
+</body>
+</html>
