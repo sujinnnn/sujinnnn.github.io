@@ -64,16 +64,20 @@
 
   await mapEl.viewOnReady();
   // Allow in-between zoom levels (e.g. 13.5) instead of snapping to whole numbers.
-  mapEl.view.constraints.snapToZoom = false;
-  const Z = parseFloat(mapEl.getAttribute("zoom"));
-  mapEl.view.zoom = Z;
-  // No zooming: lock the zoom level (blocks scroll wheel, double-click, pinch and keyboard zoom).
-  mapEl.view.constraints.minZoom = Z;
-  mapEl.view.constraints.maxZoom = Z;
-  mapEl.view.constraints.rotationEnabled = false;
-  mapEl.view.navigation.mouseWheelZoomEnabled = false;
-  // Remove the default map UI, including the attribution footer.
-  mapEl.view.ui.components = [];
+  const view = mapEl.view;
+  view.constraints.snapToZoom = false;
+  view.zoom = parseFloat(mapEl.getAttribute("zoom"));
+  // Map interaction settings. Wrapped so a problem here can never stop the tracts from drawing.
+  try {
+    view.constraints.rotationEnabled = false;
+    // No zooming: block wheel, double-click, shift/ctrl-drag box zoom and +/- keys.
+    for (const ev of [["mouse-wheel"], ["double-click"], ["double-click", ["Control"]],
+                      ["drag", ["Shift"]], ["drag", ["Shift", "Control"]]]) view.on(...ev, e => e.stopPropagation());
+    view.on("key-down", e => { if (["+", "-", "_", "="].includes(e.key)) e.stopPropagation(); });
+    if (view.navigation.actionMap) view.navigation.actionMap.mouseWheel = "none";
+    // Remove the default map UI, including the attribution footer.
+    view.ui.components = [];
+  } catch (err) { console.warn("Map interaction settings skipped:", err); }
 
   const COLORS = ["#fee5d9", "#fcae91", "#fb6a4a", "#de2d26", "#a50f15"];
   const fmt = (v, o) => v == null ? (o.nodata || "No data") :
