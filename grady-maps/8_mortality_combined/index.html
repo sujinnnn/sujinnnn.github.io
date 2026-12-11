@@ -54,6 +54,8 @@
 </script>
 <script type="module">
   const mapEl = document.querySelector("arcgis-map");
+  const SNAP = new URLSearchParams(location.search).has("snap");
+  if (SNAP) { mapEl.style.width = "390px"; mapEl.style.height = "300px"; document.querySelector("arcgis-legend").style.display = "none"; }
   const [Basemap, TileLayer, GeoJSONLayer] = await $arcgis.import([
     "@arcgis/core/Basemap.js", "@arcgis/core/layers/TileLayer.js",
     "@arcgis/core/layers/GeoJSONLayer.js"]);
@@ -149,7 +151,7 @@
   mapEl.addLayer(cityLayer);
 
   // Selector panel sits inside the map (top left, above zoom); hidden when there's only one variable.
-  if (OPTIONS.length > 1) {
+  if (OPTIONS.length > 1 && !SNAP) {
     const box = document.getElementById("opts");
     OPTIONS.forEach((o, i) => {
       const lab = document.createElement("label"); lab.className = "opt";
@@ -163,6 +165,63 @@
     });
     const sel = document.getElementById("selector"); sel.hidden = false;
     mapEl.view.ui.add(sel, { position:"top-left", index:0 });
+  }
+
+  // ---- Mobile snapshot mode (?snap): one static PNG per option, map + legend, for StoryMap's mobile view ----
+  if (SNAP) {
+    const [reactiveUtils] = await $arcgis.import(["@arcgis/core/core/reactiveUtils.js"]);
+    const view = mapEl.view;
+    let xmin = 180, ymin = 90, xmax = -180, ymax = -90;
+    const walk = c => typeof c[0] === "number" ? (xmin = Math.min(xmin, c[0]), xmax = Math.max(xmax, c[0]), ymin = Math.min(ymin, c[1]), ymax = Math.max(ymax, c[1])) : c.forEach(walk);
+    [...TRACTS.features, ...CITIES.features].forEach(f => walk(f.geometry.coordinates));
+    view.constraints.snapToZoom = false;
+    view.padding = { top:10, right:10, bottom:10, left:10 };
+    await view.goTo({ type:"extent", xmin, ymin, xmax, ymax, spatialReference:{ wkid:4326 } }, { animate:false });
+    const [lv, cv] = await Promise.all([view.whenLayerView(layer), view.whenLayerView(cityLayer)]);
+    const settle = async () => { await new Promise(r => setTimeout(r, 400)); await reactiveUtils.whenOnce(() => !view.updating && !lv.updating && !cv.updating); await new Promise(r => setTimeout(r, 600)); };
+    const S = 2, W = 390, FONT = '"Avenir Next","Segoe UI",Arial,sans-serif';
+    const wrap = (ctx, text, max) => { const out = []; let line = ""; for (const w of String(text).split(" ")) { const t = line ? line + " " + w : w; if (ctx.measureText(t).width > max && line) { out.push(line); line = w; } else line = t; } if (line) out.push(line); return out; };
+    const slug = location.pathname.split("/").filter(Boolean).pop() || "map";
+    const shots = [];
+    for (const [i, o] of OPTIONS.entries()) {
+      layer.renderer = renderer(o);
+      await settle();
+      const shot = await view.takeScreenshot({ format:"png", width:W * S, height:300 * S });
+      const img = await new Promise(r => { const im = new Image(); im.onload = () => r(im); im.src = shot.dataUrl; });
+      const r = layer.renderer.toJSON ? renderer(o) : renderer(o);
+      const items = r.classBreakInfos.map(c => [c.symbol.color, c.label]);
+      if (r.defaultSymbol) items.push(["#bdbdbd", r.defaultLabel]);
+      const cities = Object.entries(cityColors);
+      const c = document.createElement("canvas"), x = c.getContext("2d");
+      x.font = `700 18px ${FONT}`; const tLines = wrap(x, "Mortality – four causes combined", W - 32);
+      x.font = `400 14px ${FONT}`; const sLines = wrap(x, o.label + (o.note ? " (" + o.note + ")" : ""), W - 32);
+      const head = 16 + tLines.length * 23 + sLines.length * 19 + 10;
+      const leg = 14 + 20 + items.length * 24 + 12 + 20 + cities.length * 24 + 10 + 16;
+      c.width = W * S; c.height = (head + 300 + leg) * S; x.scale(S, S);
+      x.fillStyle = "#fff"; x.fillRect(0, 0, W, head + 300 + leg);
+      let y = 16; x.fillStyle = "#1d1d1d"; x.textBaseline = "top";
+      x.font = `700 18px ${FONT}`; tLines.forEach(l => { x.fillText(l, 16, y); y += 23; });
+      x.font = `400 14px ${FONT}`; x.fillStyle = "#555"; sLines.forEach(l => { x.fillText(l, 16, y); y += 19; });
+      x.drawImage(img, 0, head, W, 300);
+      y = head + 300 + 14;
+      x.fillStyle = "#1d1d1d"; x.font = `700 14px ${FONT}`; x.fillText("Legend", 16, y); y += 20;
+      x.font = `400 13px ${FONT}`;
+      items.forEach(([col, lab]) => { x.fillStyle = col; x.fillRect(16, y + 2, 22, 14); x.strokeStyle = "rgba(0,0,0,.15)"; x.strokeRect(16.5, y + 2.5, 21, 13); x.fillStyle = "#1d1d1d"; x.fillText(lab, 48, y + 2); y += 24; });
+      y += 12; x.font = `700 14px ${FONT}`; x.fillText("City boundaries", 16, y); y += 20; x.font = `400 13px ${FONT}`;
+      cities.forEach(([name, col]) => { x.strokeStyle = col; x.lineWidth = 2; x.setLineDash([5, 3]); x.beginPath(); x.moveTo(16, y + 9); x.lineTo(38, y + 9); x.stroke(); x.setLineDash([]); x.fillStyle = "#1d1d1d"; x.fillText(name, 48, y + 2); y += 24; });
+      y += 6; x.font = `400 10px ${FONT}`; x.fillStyle = "#888"; x.fillText("Basemap: Esri, HERE, Garmin, USGS, NGA, EPA, USDA, NPS", 16, y);
+      const name = `${slug}${OPTIONS.length > 1 ? "_" + (i + 1) + "_" + o.label.replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "") : ""}_mobile.png`;
+      shots.push({ name, url: c.toDataURL("image/png") });
+    }
+    // Show the images on the page and download them.
+    document.body.style.overflow = "auto";
+    const g = document.createElement("div");
+    g.style.cssText = "position:fixed;inset:0;overflow:auto;background:#f2f2f2;z-index:99999;padding:16px;font:14px Arial,sans-serif";
+    g.innerHTML = `<p><b>${shots.length} mobile image(s)</b> – downloading automatically; use the links if a download is blocked.</p>`;
+    shots.forEach(s => { const d = document.createElement("div"); d.style.margin = "0 0 24px"; const a = document.createElement("a"); a.href = s.url; a.download = s.name; a.textContent = "Download " + s.name; const im = document.createElement("img"); im.src = s.url; im.style.cssText = "display:block;width:390px;margin-top:6px;box-shadow:0 1px 6px rgba(0,0,0,.2)"; d.append(a, im); g.append(d); });
+    document.body.append(g);
+    if (!new URLSearchParams(location.search).has("nodl")) for (const s of shots) { const a = document.createElement("a"); a.href = s.url; a.download = s.name; document.body.append(a); a.click(); a.remove(); await new Promise(r => setTimeout(r, 700)); }
+    window.SNAP_DONE = shots.map(s => s.name);
   }
 </script>
 </body>
