@@ -169,14 +169,14 @@
 
   // ---- Mobile snapshot mode (?snap): one static PNG per option, map + legend, for StoryMap's mobile view ----
   if (SNAP) {
-    const [reactiveUtils] = await $arcgis.import(["@arcgis/core/core/reactiveUtils.js"]);
+    const [reactiveUtils, Extent] = await $arcgis.import(["@arcgis/core/core/reactiveUtils.js", "@arcgis/core/geometry/Extent.js"]);
     const view = mapEl.view;
     let xmin = 180, ymin = 90, xmax = -180, ymax = -90;
     const walk = c => typeof c[0] === "number" ? (xmin = Math.min(xmin, c[0]), xmax = Math.max(xmax, c[0]), ymin = Math.min(ymin, c[1]), ymax = Math.max(ymax, c[1])) : c.forEach(walk);
     [...TRACTS.features, ...CITIES.features].forEach(f => walk(f.geometry.coordinates));
     view.constraints.snapToZoom = false;
     view.padding = { top:10, right:10, bottom:10, left:10 };
-    await view.goTo({ type:"extent", xmin, ymin, xmax, ymax, spatialReference:{ wkid:4326 } }, { animate:false });
+    await view.goTo(new Extent({ xmin, ymin, xmax, ymax, spatialReference:{ wkid:4326 } }), { animate:false });
     const [lv, cv] = await Promise.all([view.whenLayerView(layer), view.whenLayerView(cityLayer)]);
     const settle = async () => { await new Promise(r => setTimeout(r, 400)); await reactiveUtils.whenOnce(() => !view.updating && !lv.updating && !cv.updating); await new Promise(r => setTimeout(r, 600)); };
     const S = 2, W = 390, FONT = '"Avenir Next","Segoe UI",Arial,sans-serif';
@@ -188,7 +188,7 @@
       await settle();
       const shot = await view.takeScreenshot({ format:"png", width:W * S, height:300 * S });
       const img = await new Promise(r => { const im = new Image(); im.onload = () => r(im); im.src = shot.dataUrl; });
-      const r = layer.renderer.toJSON ? renderer(o) : renderer(o);
+      const r = renderer(o);
       const items = r.classBreakInfos.map(c => [c.symbol.color, c.label]);
       if (r.defaultSymbol) items.push(["#bdbdbd", r.defaultLabel]);
       const cities = Object.entries(cityColors);
